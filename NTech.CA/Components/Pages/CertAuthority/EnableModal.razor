@@ -1,0 +1,65 @@
+﻿<Modal @ref="modal" Title="@_title" IsVerticallyCentered="true" OnHidden="OnHidden" BodyCssClass="p-0">
+	<BodyTemplate>
+		@if (_type == CaModalType.Enable)
+        {
+            <div class="modal-body">
+                <div>Are you sure you want to enable this Certificate Authority?</div>
+                <div>Enabling will allow it to issue certificates.</div>
+            </div>
+            <div class="modal-footer">
+                <Button Color="ButtonColor.Primary" @onclick="confirmAsync">Enable</Button>
+                <Button Color="ButtonColor.Secondary" @onclick="hideAsync">Cancel</Button>
+            </div>
+        }
+        else if (_type == CaModalType.Disable)
+        {
+            <div class="modal-body">
+                <div>Are you sure you want to disable this Certificate Authority?</div>
+                <div>Disabling will prevent it from issuing new certificates, but existing certificates will remain valid.</div>
+            </div>
+            <div class="modal-footer">
+                <Button Color="ButtonColor.Danger" @onclick="confirmAsync">Disable</Button>
+                <Button Color="ButtonColor.Secondary" @onclick="hideAsync">Cancel</Button>
+            </div>
+        }
+	</BodyTemplate>
+</Modal>
+
+@code {
+    [Parameter] public EventCallback<CaModalType> OnConfirmed { get; set; }
+
+    private Modal modal = default!;
+
+    private CaModalType _type = default!;
+    private string _title = default!;
+
+    private void OnHidden()
+    {
+        _type = default!;
+        _title = default!;
+    }
+
+    private async Task confirmAsync()
+    {
+        await OnConfirmed.InvokeAsync(_type);
+        await hideAsync();
+	}
+
+    public async Task showAsync(CaModalType type)
+    {
+        _type = type;
+        _title = _type switch
+        {
+            CaModalType.Enable => "Enable CA",
+            CaModalType.Disable => "Disable CA",
+            _ => string.Empty
+        };
+        await InvokeAsync(StateHasChanged);
+        await modal.ShowAsync();
+    }
+
+    public async Task hideAsync()
+    {
+        await modal.HideAsync();
+    }
+}

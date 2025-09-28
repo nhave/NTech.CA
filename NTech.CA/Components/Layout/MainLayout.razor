@@ -1,0 +1,59 @@
+﻿@inherits LayoutComponentBase
+@inject IWebHostEnvironment Env
+
+<Navbar Color="#aa0000">
+    <StartTemplate>
+        <NavLink class="nav-item nav-link" href="authorities">
+            <Icon Name="IconName.BuildingGear" Class="me-1" />Authorities
+        </NavLink>
+        <NavLink class="nav-item nav-link" href="certificates">
+            <Icon Name="IconName.CardChecklist" Class="me-1" />Certificates
+        </NavLink>
+        @* <NavLink class="nav-item nav-link" href="counter">
+            <Icon Name="IconName.PlusSquareFill" Class="me-1" />Counter
+        </NavLink>
+        <NavLink class="nav-item nav-link" href="weather">
+            <Icon Name="IconName.ListNested" Class="me-1" />Weather
+        </NavLink> *@
+    </StartTemplate>
+    <EndTemplate>
+        @if (Env.IsDevelopment())
+        {
+            <a href="swagger" class="nav-item nav-link" target="_blank">
+                <i class="bi bi-swagger me-1"></i>Swagger
+            </a>
+        }
+        <ThemeMenu />
+    </EndTemplate>
+    <CollapsedTemplate>
+        @* <Avatar Size="40" /> *@
+    </CollapsedTemplate>
+</Navbar>
+
+<ScrollingTextBG Text="N-TECH CERTIFICATE AUTHORITY" Color="#ff0000" />
+
+<main>
+    <div class="container-xxl my-5">
+        @Body
+    </div>
+
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="" class="reload">Reload</a>
+        <a class="dismiss">🗙</a>
+    </div>
+</main>
+
+<Footer>
+    <StartTemplate>
+        <a href="/" class="mb-3 me-2 mb-md-0 text-decoration-none lh-1">
+            <img src="_content/NTech.Blazor/favicon.png" height="40" />
+        </a>
+        <span class="">© 2025 N-Tech</span>
+    </StartTemplate>
+    <EndTemplate>
+        <a class="nav-link no-drag" href="https://github.com/nhave/NTech.Blazor" target="_blank">
+            <Icon Name="IconName.Github" />
+        </a>
+    </EndTemplate>
+</Footer>

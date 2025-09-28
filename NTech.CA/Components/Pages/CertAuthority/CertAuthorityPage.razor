@@ -1,0 +1,154 @@
+﻿@page "/authorities"
+
+<PageTitle>CertAuthorityPage</PageTitle>
+
+<Card Class="shadow">
+	<CardHeader>
+		<h1>CertAuthorityPage</h1>
+	</CardHeader>
+	<CardBody>
+		<div class="list-group">
+			@foreach (var rootCa in rootCas)
+			{
+				<button class="list-group-item list-group-item-action p-0">
+					@* <ContextTrigger ContextMenu="contextMenu" Class="stretched-link" Item="rootCa" /> *@
+					<div class="row g-0 mx-0">
+						<div class="col-12 col-sm-4 col-md-3 p-2">
+							<h4 class="fw-bold mb-1">@rootCa.Name</h4>
+
+							<table class="text-nowrap text-secondary-emphasis">
+								<tr>
+									<td>Created:</td>
+									<td>@rootCa.CreatedAt.ToString("g")</td>
+								</tr>
+								<tr>
+									<td>Expires:</td>
+									<td>@rootCa.ExpiresAt.ToString("g")</td>
+								</tr>
+							</table>
+
+							@* <div class="row justify-content-between g-0 text-secondary-emphasis">
+								<div class="col-4">Created:</div>
+								<div class="col-8">@rootCa.CreatedAt.ToString("g")</div>
+								<div class="col-4">Expires:</div>
+								<div class="col-8">@rootCa.ExpiresAt.ToString("g")</div>
+							</div> *@
+
+							@* <p class="text-secondary-emphasis m-0">Created: @rootCa.CreatedAt.ToString("g")</p>
+							<p class="text-secondary-emphasis m-0">Expires: @rootCa.ExpiresAt.ToString("g")</p> *@
+						</div>
+						<div class="col-12 col-sm-6 col-md-7 description-border p-2">
+							@if (!string.IsNullOrWhiteSpace(rootCa.Description))
+							{
+								<p class="mb-1">@rootCa.Description</p>
+							}
+						</div>
+						<div class="col-12 col-sm-2">
+							<div class="d-flex justify-content-end align-items-center" style="height: fit-content;">
+								<span class="fw-bold">Active: </span>
+								<Icon Size="IconSize.x2" Name="@(rootCa.Active? IconName.Check: IconName.Dash)" Color="@(rootCa.Active? IconColor.Success: IconColor.Danger)" />
+							</div>
+						</div>
+					</div>
+				</button>
+			}
+		</div>
+
+		@* <div class="nt-grid-container">
+			<table class="table table-hover table-bordered m-0">
+				<tbody>
+					@foreach (var rootCa in rootCas)
+					{
+						<tr>
+							<td class="text-nowrap">
+								<h4 class="fw-bold mb-1">@rootCa.Name</h4>
+								<table class="text-secondary-emphasis">
+									<tr>
+										<td>Created:</td>
+										<td>@rootCa.CreatedAt.ToString("g")</td>
+									</tr>
+									<tr>
+										<td>Expires:</td>
+										<td>@rootCa.ExpiresAt.ToString("g")</td>
+									</tr>
+								</table>
+							</td>
+							<td class="w-100">
+								@rootCa.Description
+							</td>
+							<td class="text-nowrap">
+								<div class="h-100">
+									<span class="fw-bold">Active: </span>
+									<Icon Size="IconSize.x2" Name="@(rootCa.Active? IconName.Check: IconName.Dash)" Color="@(rootCa.Active? IconColor.Success: IconColor.Danger)" />
+								</div>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div> *@
+
+	</CardBody>
+</Card>
+
+<ContextMenu @ref="contextMenu">
+	@{
+		var ca = context as RootCaEntity;
+
+		<ContextItem>
+			<Icon Name="IconName.Pencil" Class="me-2" />Edit
+		</ContextItem>
+		<ContextDivider />
+		if (ca!.Active)
+		{
+			<ContextItem Class="text-danger" OnClick="openModal">
+				<Icon Name="IconName.DashCircle" Class="me-2" />Disable
+			</ContextItem>
+		}
+		else
+		{
+			<ContextItem OnClick="openModal">
+				<Icon Name="IconName.CheckCircle" Class="me-2" />Enable
+			</ContextItem>
+		}
+	}
+</ContextMenu>
+
+<EnableModal @ref="enableModal" OnConfirmed="onModalConfirmed" />
+
+@code {
+	[Inject] public AppDbContext _db { get; set; } = default!;
+
+	private ContextMenu contextMenu = default!;
+	private EnableModal enableModal = default!;
+	private List<RootCaEntity> rootCas = new();
+
+	private RootCaEntity _rootCa = default!;
+
+	protected override void OnInitialized()
+	{
+		rootCas = _db.RootCas.OrderBy(ca => ca.Name).ToList();
+	}
+
+	private async Task openModal(object item)
+	{
+		var ca = item as RootCaEntity;
+		if (ca is null) return;
+		_rootCa = ca;
+		await enableModal.showAsync(ca.Active ? CaModalType.Disable : CaModalType.Enable);
+	}
+
+	private async Task onModalConfirmed(CaModalType type)
+	{
+		if (type == CaModalType.Enable)
+		{
+			_rootCa.Active = true;
+			await _db.SaveChangesAsync();
+        }
+		else if (type == CaModalType.Disable)
+		{
+			_rootCa.Active = false;
+			await _db.SaveChangesAsync();
+		}
+	}
+}
