@@ -62,21 +62,25 @@ namespace NTech.CA.Services
                 "id" when int.TryParse(value, out var id) =>
                     await _dbContext.RootCas
                         .Where(c => c.Id == id)
+                        .OrderBy(c => c.Id)
                         .ToListAsync(),
 
                 "name" =>
                     await _dbContext.RootCas
                         .Where(c => c.Name != null && EF.Functions.ILike(c.Name, $"%{value}%"))
+                        .OrderBy(c => c.Id)
                         .ToListAsync(),
 
                 "subject" =>
                     await _dbContext.RootCas
                         .Where(c => c.Subject != null && EF.Functions.ILike(c.Subject, $"%{value}%"))
+                        .OrderBy(c => c.Id)
                         .ToListAsync(),
 
                 "active" when bool.TryParse(value, out var active) =>
                     await _dbContext.RootCas
                         .Where(c => c.Active == active)
+                        .OrderBy(c => c.Id)
                         .ToListAsync(),
 
                 _ =>
@@ -84,6 +88,7 @@ namespace NTech.CA.Services
                         .Where(c =>
                             (c.Name != null && EF.Functions.ILike(c.Name, $"%{search}%")) ||
                             (c.Subject != null && EF.Functions.ILike(c.Subject, $"%{search}%")))
+                        .OrderBy(c => c.Id)
                         .ToListAsync()
             };
         }

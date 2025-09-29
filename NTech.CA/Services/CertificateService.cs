@@ -75,21 +75,25 @@ namespace NTech.CA.Services
                 "id" when int.TryParse(value, out var id) =>
                     await _dbContext.Certificates
                         .Where(c => c.Id == id)
+                        .OrderBy(c => c.Id)
                         .ToListAsync(),
 
                 "cn" =>
                     await _dbContext.Certificates
                         .Where(c => c.CommonName != null && EF.Functions.ILike(c.CommonName, $"%{value}%"))
+                        .OrderBy(c => c.Id)
                         .ToListAsync(),
 
                 "sn" =>
                     await _dbContext.Certificates
                         .Where(c => c.SerialNumber != null && EF.Functions.ILike(c.SerialNumber, $"%{value}%"))
+                        .OrderBy(c => c.Id)
                         .ToListAsync(),
 
                 "revoked" when bool.TryParse(value, out var revoked) =>
                     await _dbContext.Certificates
                         .Where(c => c.IsRevoked == revoked)
+                        .OrderBy(c => c.Id)
                         .ToListAsync(),
 
                 _ =>
@@ -97,6 +101,7 @@ namespace NTech.CA.Services
                         .Where(c =>
                             (c.CommonName != null && EF.Functions.ILike(c.CommonName, $"%{search}%")) ||
                             (c.SerialNumber != null && EF.Functions.ILike(c.SerialNumber, $"%{search}%")))
+                        .OrderBy(c => c.Id)
                         .ToListAsync()
             };
         }
@@ -119,7 +124,7 @@ namespace NTech.CA.Services
             if (Domains == null || Domains.Count == 0)
                 throw new ArgumentException("You must specify at least one domain.", nameof(Domains));
 
-            var rootCa = await _dbContext.RootCas.FindAsync(rootCaId);
+            var rootCa = await _dbContext.RootCas.FirstOrDefaultAsync(ca => ca.Id == rootCaId && ca.Active);
             if (rootCa == null)
                 throw new InvalidOperationException("No active root-CA was found.");
 

@@ -1,93 +1,72 @@
 ﻿@page "/authorities"
 
-<PageTitle>CertAuthorityPage</PageTitle>
+<PageTitle>Certificate Authorities</PageTitle>
 
 <Card Class="shadow">
 	<CardHeader>
-		<h1>CertAuthorityPage</h1>
+		<h1>Certificate Authorities</h1>
 	</CardHeader>
 	<CardBody>
-		<div class="list-group">
-			@foreach (var rootCa in rootCas)
-			{
-				<button class="list-group-item list-group-item-action p-0">
-					@* <ContextTrigger ContextMenu="contextMenu" Class="stretched-link" Item="rootCa" /> *@
-					<div class="row g-0 mx-0">
-						<div class="col-12 col-sm-4 col-md-3 p-2">
-							<h4 class="fw-bold mb-1">@rootCa.Name</h4>
-
-							<table class="text-nowrap text-secondary-emphasis">
-								<tr>
-									<td>Created:</td>
-									<td>@rootCa.CreatedAt.ToString("g")</td>
-								</tr>
-								<tr>
-									<td>Expires:</td>
-									<td>@rootCa.ExpiresAt.ToString("g")</td>
-								</tr>
-							</table>
-
-							@* <div class="row justify-content-between g-0 text-secondary-emphasis">
-								<div class="col-4">Created:</div>
-								<div class="col-8">@rootCa.CreatedAt.ToString("g")</div>
-								<div class="col-4">Expires:</div>
-								<div class="col-8">@rootCa.ExpiresAt.ToString("g")</div>
-							</div> *@
-
-							@* <p class="text-secondary-emphasis m-0">Created: @rootCa.CreatedAt.ToString("g")</p>
-							<p class="text-secondary-emphasis m-0">Expires: @rootCa.ExpiresAt.ToString("g")</p> *@
-						</div>
-						<div class="col-12 col-sm-6 col-md-7 description-border p-2">
-							@if (!string.IsNullOrWhiteSpace(rootCa.Description))
-							{
-								<p class="mb-1">@rootCa.Description</p>
-							}
-						</div>
-						<div class="col-12 col-sm-2">
-							<div class="d-flex justify-content-end align-items-center" style="height: fit-content;">
-								<span class="fw-bold">Active: </span>
-								<Icon Size="IconSize.x2" Name="@(rootCa.Active? IconName.Check: IconName.Dash)" Color="@(rootCa.Active? IconColor.Success: IconColor.Danger)" />
-							</div>
-						</div>
+		<div class="row justify-content-end g-2 mb-3">
+			<div class="col col-sm-7 col-md-6 col-lg-5 col-xl-4">
+				<EditForm Model="this" OnValidSubmit="OnSearch">
+					<div class="input-group">
+						<input @bind-value="search" type="text" class="form-control" placeholder="Search query" aria-label="Search query" aria-describedby="button-search">
+						<Button Class="d-flex align-items-center" Color="ButtonColor.Secondary" Type="ButtonType.Submit" Id="button-search" Disabled="isSearching" Loading="isSearching">
+							<LoadingTemplate>
+								<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+								<span class="d-none d-md-block ms-2">Searching...</span>
+							</LoadingTemplate>
+							<ChildContent>
+								<Icon Name="IconName.Search" />
+								<span class="d-none d-md-block ms-2">Search</span>
+							</ChildContent>
+						</Button>
 					</div>
-				</button>
-			}
+				</EditForm>
+			</div>
+			<div class="col-auto">
+				<Button Class="d-flex align-items-center" Color="ButtonColor.Secondary" @onclick="createModal.ShowAsync">
+					<Icon Name="IconName.PlusSquareFill" />
+					<span class="d-none d-md-block ms-2">Create</span>
+				</Button>
+			</div>
 		</div>
+		<div class="nt-grid-container">
+			<Grid TItem="RootCaEntity" @ref="grid"
+				  Class="table table-hover table-bordered m-0"
+				  GridContainerClass="mb-3"
+				  HeaderRowCssClass="bg-body-tertiary text-nowrap"
+				  RowClass="GetRowClass"
+				  DataProvider="RootCasDataProvider"
+				  AllowPaging="true"
+				  AllowSorting="true"
+				  PageSize="50"
+				  PageSizeSelectorVisible="true"
+				  PageSizeSelectorItems="@(new int[] { 5,10,20,50 })"
+				  Responsive="true"
+				  EmptyText="No records to display">
 
-		@* <div class="nt-grid-container">
-			<table class="table table-hover table-bordered m-0">
-				<tbody>
-					@foreach (var rootCa in rootCas)
-					{
-						<tr>
-							<td class="text-nowrap">
-								<h4 class="fw-bold mb-1">@rootCa.Name</h4>
-								<table class="text-secondary-emphasis">
-									<tr>
-										<td>Created:</td>
-										<td>@rootCa.CreatedAt.ToString("g")</td>
-									</tr>
-									<tr>
-										<td>Expires:</td>
-										<td>@rootCa.ExpiresAt.ToString("g")</td>
-									</tr>
-								</table>
-							</td>
-							<td class="w-100">
-								@rootCa.Description
-							</td>
-							<td class="text-nowrap">
-								<div class="h-100">
-									<span class="fw-bold">Active: </span>
-									<Icon Size="IconSize.x2" Name="@(rootCa.Active? IconName.Check: IconName.Dash)" Color="@(rootCa.Active? IconColor.Success: IconColor.Danger)" />
-								</div>
-							</td>
-						</tr>
-					}
-				</tbody>
-			</table>
-		</div> *@
-
+				<GridColumns>
+					<GridColumn TItem="RootCaEntity" HeaderText="Id" SortKeySelector="@(item => item.Id)" TextNoWrap="true">
+						@context.Id
+						<ContextTrigger Class="stretched-link" ContextMenu="contextMenu" Item="@context" />
+					</GridColumn>
+					<GridColumn TItem="RootCaEntity" HeaderText="Name" SortKeySelector="@(item => item.Name)" TextNoWrap="true">
+						@context.Name
+					</GridColumn>
+					<GridColumn TItem="RootCaEntity" HeaderText="Description" SortKeySelector="@(item => item.Description)" TextNoWrap="true">
+						@context.Description
+					</GridColumn>
+					<GridColumn TItem="RootCaEntity" HeaderText="Subject" SortKeySelector="@(item => item.Subject)" TextNoWrap="true">
+						@context.Subject
+					</GridColumn>
+					<GridColumn TItem="RootCaEntity" HeaderText="Active" SortKeySelector="@(item => item.Active)" TextNoWrap="true">
+						@context.Active
+					</GridColumn>
+				</GridColumns>
+			</Grid>
+		</div>
 	</CardBody>
 </Card>
 
@@ -95,60 +74,124 @@
 	@{
 		var ca = context as RootCaEntity;
 
-		<ContextItem>
+		<ContextItem OnClick="editModal.ShowAsync">
 			<Icon Name="IconName.Pencil" Class="me-2" />Edit
 		</ContextItem>
 		<ContextDivider />
-		if (ca!.Active)
+
+		<DropdownHeader>Copy</DropdownHeader>
+		<ContextItem OnClick="@(_ => CopyToClipboard($"{ca!.Id}"))">
+			<Icon Name="IconName.Clipboard" Class="me-2" />Id
+		</ContextItem>
+		<ContextItem OnClick="@(_ => CopyToClipboard($"{ca!.Name}"))">
+			<Icon Name="IconName.Clipboard" Class="me-2" />Name
+		</ContextItem>
+		@if (!string.IsNullOrWhiteSpace(ca!.Description))
 		{
-			<ContextItem Class="text-danger" OnClick="openModal">
-				<Icon Name="IconName.DashCircle" Class="me-2" />Disable
+			<ContextItem OnClick="@(_ => CopyToClipboard($"{ca!.Description}"))">
+				<Icon Name="IconName.Clipboard" Class="me-2" />Description
+			</ContextItem>
+		}
+		<ContextItem OnClick="@(_ => CopyToClipboard($"{ca!.Subject}"))">
+			<Icon Name="IconName.Clipboard" Class="me-2" />Subject
+		</ContextItem>
+
+		<ContextDivider />
+		@if (ca!.Active)
+		{
+			<ContextItem Href="@($"api/Authority/download-rootca/{ca!.Id}")">
+				<Icon Name="IconName.FileEarmarkArrowDown" Class="me-2" />Download
+			</ContextItem>
+			<ContextDivider />
+			<ContextItem Class="text-danger" OnClick="enableModal.ShowAsync">
+				<Icon Name="IconName.Dash" Class="me-2" />Disable
 			</ContextItem>
 		}
 		else
 		{
-			<ContextItem OnClick="openModal">
-				<Icon Name="IconName.CheckCircle" Class="me-2" />Enable
+			<ContextItem OnClick="enableModal.ShowAsync">
+				<Icon Name="IconName.Check" Class="me-2" />Enable
 			</ContextItem>
 		}
+		<ContextDivider />
+		<ContextItem Class="text-danger" OnClick="deleteModal.ShowAsync">
+			<Icon Name="IconName.Trash" Class="me-2" />Delete
+		</ContextItem>
 	}
 </ContextMenu>
 
-<EnableModal @ref="enableModal" OnConfirmed="onModalConfirmed" />
+<Modal @ref="createModal" Title="Create certificate authority" IsVerticallyCentered="true">
+	<BodyTemplate>
+		<div>
+			<p>Not implemented yet...</p>
+		</div>
+	</BodyTemplate>
+</Modal>
+
+<Modal @ref="editModal" Title="Edit certificate authority" IsVerticallyCentered="true">
+	<BodyTemplate>
+		<div>
+			<p>Not implemented yet...</p>
+		</div>
+	</BodyTemplate>
+</Modal>
+
+<Modal @ref="deleteModal" Title="Delete certificate authority" IsVerticallyCentered="true">
+	<BodyTemplate>
+		<div>
+			<p>Not implemented yet...</p>
+		</div>
+	</BodyTemplate>
+</Modal>
+
+<Modal @ref="enableModal" Title="Enable/Disable certificate authority" IsVerticallyCentered="true">
+	<BodyTemplate>
+		<div>
+			<p>Not implemented yet...</p>
+		</div>
+	</BodyTemplate>
+</Modal>
 
 @code {
-	[Inject] public AppDbContext _db { get; set; } = default!;
+	[Inject] private AuthorityService AuthorityService { get; set; } = null!;
+	[Inject] private IJSRuntime JSRuntime { get; set; } = null!;
 
+	private Grid<RootCaEntity> grid = default!;
 	private ContextMenu contextMenu = default!;
-	private EnableModal enableModal = default!;
-	private List<RootCaEntity> rootCas = new();
+	private Modal createModal = default!;
+	private Modal editModal = default!;
+	private Modal enableModal = default!;
+	private Modal deleteModal = default!;
 
-	private RootCaEntity _rootCa = default!;
+	private List<RootCaEntity> rootCas = default!;
+	private string search = string.Empty;
+	private bool isSearching = false;
 
-	protected override void OnInitialized()
+	private async Task<GridDataProviderResult<RootCaEntity>> RootCasDataProvider(GridDataProviderRequest<RootCaEntity> request)
 	{
-		rootCas = _db.RootCas.OrderBy(ca => ca.Name).ToList();
+		if (rootCas is null)
+			rootCas = await AuthorityService.FindAsync();
+
+		return await Task.FromResult(request.ApplyTo(rootCas));
 	}
 
-	private async Task openModal(object item)
+	private async Task OnSearch()
 	{
-		var ca = item as RootCaEntity;
-		if (ca is null) return;
-		_rootCa = ca;
-		await enableModal.showAsync(ca.Active ? CaModalType.Disable : CaModalType.Enable);
+		isSearching = true;
+		rootCas = await AuthorityService.FindAsync(search);
+		await grid.RefreshDataAsync();
+		isSearching = false;
 	}
 
-	private async Task onModalConfirmed(CaModalType type)
+	private string GetRowClass(RootCaEntity rootCa)
 	{
-		if (type == CaModalType.Enable)
-		{
-			_rootCa.Active = true;
-			await _db.SaveChangesAsync();
-        }
-		else if (type == CaModalType.Disable)
-		{
-			_rootCa.Active = false;
-			await _db.SaveChangesAsync();
-		}
+		return "position-relative bg-body-tertiary bg-opacity-50";
+	}
+
+	private async Task CopyToClipboard(string text)
+	{
+		var module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/clipboard.js");
+		await module!.InvokeVoidAsync("CopyToClipboard", text);
+		await contextMenu.HideAsync();
 	}
 }

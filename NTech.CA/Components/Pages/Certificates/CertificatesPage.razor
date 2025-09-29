@@ -77,24 +77,19 @@
 	@{
 		var cert = context as CertificateEntity;
 
-		<li><h6 class="dropdown-header">Copy</h6></li>
-		<li>
-			<button class="dropdown-item" @onclick="@(_ => CopyToClipboard($"{cert!.Id}"))">
-				<Icon Name="IconName.Clipboard" Class="me-2" />Id
-			</button>
-		</li>
-		<li>
-			<button class="dropdown-item" @onclick="@(_ => CopyToClipboard($"{cert!.CommonName}"))">
-				<Icon Name="IconName.Clipboard" Class="me-2" />Common name
-			</button>
-		</li>
-		<li>
-			<button class="dropdown-item" @onclick="@(_ => CopyToClipboard($"{cert!.SerialNumber}"))">
-				<Icon Name="IconName.Clipboard" Class="me-2" />Serial number
-			</button>
-		</li>
+		<DropdownHeader>Copy</DropdownHeader>
+		<ContextItem OnClick="@(_ => CopyToClipboard($"{cert!.Id}"))">
+			<Icon Name="IconName.Clipboard" Class="me-2" />Id
+		</ContextItem>
+		<ContextItem OnClick="@(_ => CopyToClipboard($"{cert!.CommonName}"))">
+			<Icon Name="IconName.Clipboard" Class="me-2" />Common name
+		</ContextItem>
+		<ContextItem OnClick="@(_ => CopyToClipboard($"{cert!.SerialNumber}"))">
+			<Icon Name="IconName.Clipboard" Class="me-2" />Serial number
+		</ContextItem>
 		<ContextDivider />
-		<li><h6 class="dropdown-header">Download</h6></li>
+
+		<DropdownHeader>Download</DropdownHeader>
 		<ContextItem Href="@($"api/Certificate/download-pem/{cert!.Id}")">
 			<Icon Name="IconName.FileEarmarkArrowDown" Class="me-2" />.pem
 		</ContextItem>
@@ -105,7 +100,8 @@
 			<Icon Name="IconName.FileEarmarkArrowDown" Class="me-2" />.crt
 		</ContextItem>
 		<ContextDivider />
-		<ContextItem Class="text-danger">
+
+		<ContextItem Class="text-danger" OnClick="revokeModal.ShowAsync">
 			<Icon Name="IconName.Trash" Class="me-2" />Revoke
 		</ContextItem>
 	}
@@ -134,6 +130,14 @@
 	</BodyTemplate>
 </Modal>
 
+<Modal @ref="revokeModal" Title="Revoke certificate" IsVerticallyCentered="true">
+	<BodyTemplate>
+		<div>
+			<p>Not implemented yet...</p>
+		</div>
+	</BodyTemplate>
+</Modal>
+
 @code {
 	[Inject] private CertificateService CertificateService { get; set; } = null!;
 	[Inject] private IJSRuntime JSRuntime { get; set; } = null!;
@@ -148,6 +152,7 @@
 	private ContextMenu contextMenu = default!;
 	private Modal downloadModal = default!;
 	private Modal createModal = default!;
+	private Modal revokeModal = default!;
 
 	private List<CertificateEntity> certificates = default!;
 	private PfxDownloadModel pfxDownloadModel = new();

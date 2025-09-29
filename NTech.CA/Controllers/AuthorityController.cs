@@ -65,7 +65,7 @@ namespace NTech.CA.Controllers
             var rootCa = await authorityService.GetRootCAByIdAsync(id);
             if (rootCa == null)
                 return NotFound("Root CA was not found.");
-            if (rootCa.Active)
+            if (!rootCa.Active)
                 return NotFound("Root CA has been disabled.");
 
             return Ok(new RootCaPemResponce(rootCa.Subject, rootCa.CertificatePem));
@@ -77,7 +77,7 @@ namespace NTech.CA.Controllers
             var rootCa = await authorityService.GetRootCAByIdAsync(id);
             if (rootCa == null)
                 return NotFound("Root CA was not found.");
-            if (rootCa.Active)
+            if (!rootCa.Active)
                 return NotFound("Root CA has been disabled.");
 
             // Filename without special characters
